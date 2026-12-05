@@ -6,6 +6,12 @@ Read `AGENTS.md` at the repo root first — it is the tool-agnostic entry point 
 
 Any "develop this feature: `<intent>`" request must go through the three-step pipeline in `pipeline/orchestration.md` (BA → Developer → Tester). Do not jump straight to writing code for a new feature.
 
+## Bug fixes
+
+For bug-fixing tasks, use the standing `bugfix` agent in `.claude/agents/bugfix-agent.md`. Investigate and reproduce the defect before changing code, follow existing architecture, and make the smallest safe fix. For scheduling conflicts, load `.claude/skills/bug-investigation/SKILL.md` and `.claude/skills/overlap-booking/SKILL.md`. Present production diffs and test results for human review; do not automatically accept or commit them.
+
+The runnable Fix the Bug, Twice kata is `.github/prompts/fix-the-bug-twice.prompt.md`.
+
 ## Role definitions
 
 The BA, Developer, and Tester roles are defined in full under `.claude/agents/*.md`. They were written in Claude Code's subagent format (a small YAML header, then the role body) but the content is plain markdown — read and follow them the same way you'd follow any instruction file. Reusable slash-command versions of the same three roles are in `.github/prompts/` if you'd rather invoke them that way.

@@ -20,6 +20,8 @@ Invoke them the way you'd invoke any Claude Code subagent, e.g.:
   per pipeline/orchestration.md — not write code directly.
 ```
 
+The standing `bugfix` agent in `.claude/agents/bugfix-agent.md` handles bug-fixing tasks and must stop for human review rather than committing or accepting production changes.
+
 ## Skills
 
 Skills live under `.claude/skills/<skill-name>/SKILL.md` (standard Claude Agent Skills format) and are loaded automatically when relevant:
@@ -27,6 +29,8 @@ Skills live under `.claude/skills/<skill-name>/SKILL.md` (standard Claude Agent 
 - `build-code-skill` — backend + frontend stack conventions for this repo.
 - `spec-generation-skill` — how the BA agent turns intent into a feature spec.
 - `migration-safety-skill` — how to evolve the mock data model without breaking existing consumers (there is no real database, but the same discipline applies to the in-memory model).
+
+Bug-fixing and scheduling skills live under `.claude/skills/`: `bug-investigation`, `overlap-booking`, and `code-review`. Scheduling conflict work must load the first two; independent review must not treat test success alone as approval.
 
 ## Memory note for this repo
 

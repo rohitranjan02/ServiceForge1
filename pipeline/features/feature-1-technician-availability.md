@@ -15,9 +15,9 @@
 - `GET /api/technicians/{id}/jobs` — a technician's booked jobs
 - `POST /api/jobs` — book a new job for a technician
 
-## Known issue
+## Known issue — resolved
 
-The Definition of Done above says overlapping bookings must be rejected. As shipped, **this feature does not fully do that** — see `TechnicianAvailabilityService.bookJob(...)` in the backend. This is intentional: it is the subject of the first exercise anyone doing agent-native work on this repo will run. See `pipeline/decisions/feature-1-decisions.md` for the decision this bug relates to (the travel-buffer policy), which the fix should not break.
+The original implementation compared only exact start times and could accept overlapping bookings. The bug was reproduced and fixed in the Fix the Bug, Twice kata: `TechnicianAvailabilityService.bookJob(...)` now rejects conflicting windows while preserving the 45-minute travel-buffer policy recorded in `pipeline/decisions/feature-1-decisions.md`. The kata prompt preserves the original reproduction for future runs.
 
 ## Artifacts this feature touches
 
@@ -25,4 +25,5 @@ The Definition of Done above says overlapping bookings must be rejected. As ship
 - `backend/.../controller/TechnicianController.java`, `JobController.java`
 - `backend/.../model/Technician.java`, `Job.java`, `JobStatus.java`
 - `backend/.../data/MockDataStore.java`
+- `backend/src/test/java/com/serviceforge/service/TechnicianAvailabilityServiceTest.java`
 - No `pipeline/rules/*.md` yet — none has been needed until now
