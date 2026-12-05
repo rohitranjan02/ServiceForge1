@@ -20,6 +20,10 @@ That one line is the only input. Everything else below is how it gets turned int
 - **What it must check first:** every existing file under `pipeline/features/` and `pipeline/decisions/`, so the new spec correctly names what it depends on instead of guessing.
 - **Output:** one committed spec file. Nothing gets built yet.
 
+#### Phase 1 (WHAT) requirements-only run
+
+When the request explicitly asks for a requirements-only Phase 1 run, the existing BA agent may instead produce the requested requirements artifact and stop before implementation. For Feature 2, the agent follows `.claude/agents/ba-agent.md`'s requirements-only workflow and writes `requirements.md` at the repository root. This is a separate BA output mode; it does not create a feature spec or alter the normal three-step feature pipeline. The document remains awaiting human review until a human has actually reviewed and annotated it. For Feature 2, preserve Feature 1's booked-slot decision in `pipeline/decisions/feature-1-decisions.md`.
+
 ### 2 — Developer (turns the spec into code)
 
 - **Role definition:** `.claude/agents/developer-agent.md`
