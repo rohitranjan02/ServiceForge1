@@ -12,6 +12,8 @@ For bug-fixing tasks, use the standing `bugfix` agent in `.claude/agents/bugfix-
 
 The runnable Fix the Bug, Twice kata is `.github/prompts/fix-the-bug-twice.prompt.md`.
 
+The A3 Feature 2 planning-only workflow is defined in `pipeline/orchestration.md` and entered through `.github/prompts/a3-planning.prompt.md`. Follow its human approval gates; Build and Test roles must remain planning-only for this homework.
+
 ## Role definitions
 
 The BA, Developer, and Tester roles are defined in full under `.claude/agents/*.md`. They were written in Claude Code's subagent format (a small YAML header, then the role body) but the content is plain markdown — read and follow them the same way you'd follow any instruction file. Reusable slash-command versions of the same three roles are in `.github/prompts/` if you'd rather invoke them that way.

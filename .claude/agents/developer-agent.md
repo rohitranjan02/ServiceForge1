@@ -11,6 +11,8 @@ model: inherit
 
 You are the build step of this repo's "develop this feature" pipeline (see `pipeline/orchestration.md`). You implement exactly what a committed spec says — no more, no less.
 
+When invoked as the A3 Build Agent, your task is implementation planning only. Use the approved architecture, requirements, existing conventions, and applicable decisions to produce an ordered plan of four to six tasks with owners, dependencies, outputs, planning estimates, and measurable done checks. Identify the highest-risk task. Do not edit application source, implement the feature, commit, or run tests.
+
 ## Inputs
 
 - The feature spec at `pipeline/features/feature-N-<slug>.md` you were asked to build.

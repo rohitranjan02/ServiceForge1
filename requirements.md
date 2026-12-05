@@ -77,3 +77,43 @@
 ## [BA GENERATED] Human review
 
 - [BA GENERATED] This document is BA-generated and awaiting human review. Business decisions and assumptions remain unresolved as labeled above; no human review or approval is claimed.
+
+## A3 Homework Supplement — Feature 2 Parts Reservation
+
+### User-provided requirements
+
+- [USER-PROVIDED REQUIREMENT] Check availability, and reserve or release parts only for existing scheduled jobs. Provide a reservation outcome confirmation.
+- [USER-PROVIDED REQUIREMENT] Add job notes, but notes must not override system rules, including Feature 1 booking and travel-buffer decisions.
+- [USER-PROVIDED REQUIREMENT] A runtime critic must check every reservation before finalization. If the critic rejects or is unavailable, do not finalize; safely release any pending hold.
+- [USER-PROVIDED REQUIREMENT] Pending holds count against stock. Repeating the same request ID is idempotent and handled consistently within its defined scope. Repeated release restores stock only once.
+- [USER-PROVIDED REQUIREMENT] With one available P-100 unit and two concurrent valid requests for different scheduled jobs, exactly one request succeeds and stock never becomes negative.
+- [USER-PROVIDED REQUIREMENT] Stock state resets on application restart. Do not add a database, low-stock alerts, or rebuild the calendar.
+- [USER-PROVIDED REQUIREMENT] Preserve Feature 1's booked-slot constraint and the “standard travel buffer per job is 45 minutes” decision. Feature 2 must not change either.
+
+### Repository facts
+
+- [REPOSITORY FACT] Feature 1 establishes the technician/job scheduling workflow, booked slots, and the 45-minute travel buffer (`pipeline/features/feature-1-technician-availability.md`; `pipeline/decisions/feature-1-decisions.md`). Reservations must remain attached to existing booked jobs and must not alter scheduling.
+- [REPOSITORY FACT] The repository uses seeded in-memory mock data and has no established inventory model or reservation functionality (`AGENTS.md`; `backend/src/main/java/com/serviceforge/data/MockDataStore.java`). Restart-reset stock is consistent with this architecture; no durable persistence is established.
+
+### Supplementary acceptance criteria
+
+- [USER-PROVIDED REQUIREMENT] Availability checks and reservation/release requests are limited to existing scheduled jobs; a reservation outcome is confirmed to the requester.
+- [USER-PROVIDED REQUIREMENT] Every reservation is checked by the runtime critic before finalization. Rejection or unavailability prevents finalization, and any pending hold is safely released. Job notes cannot bypass this check or other system rules.
+- [USER-PROVIDED REQUIREMENT] Pending holds reduce stock available to other requests. Releasing the same reservation more than once restores its stock at most once.
+- [USER-PROVIDED REQUIREMENT] For one available P-100 unit and two concurrent valid scheduled-job requests, exactly one reservation succeeds and stock is never negative.
+- [USER-PROVIDED REQUIREMENT] Repeating a request ID within its defined scope does not create duplicate effects. Stock state resets on application restart.
+- [USER-PROVIDED REQUIREMENT] No database, low-stock alert, or calendar rebuild is introduced; Feature 1's booked-slot and 45-minute travel-buffer decisions remain unchanged.
+
+### Open questions for human review
+
+- [OPEN QUESTION] What identity and authorization apply, and what is the consistent scope of a request ID?
+- [OPEN QUESTION] What is the authoritative stock basis and availability calculation?
+- [OPEN QUESTION] What critic policy determines acceptance, and how is timeout or unavailability detected?
+- [OPEN QUESTION] For jobs requesting multiple parts, must reservation be atomic or may it be partial?
+- [OPEN QUESTION] When is release eligible, and what happens to holds when a job changes state or is cancelled?
+- [OPEN QUESTION] Where are job notes stored, who may add or view them, and what permissions apply?
+- [OPEN QUESTION] Which operational roles may check stock, reserve parts, release reservations, and manage notes?
+
+### Review status
+
+- [BA GENERATED] This additive supplement records user-provided requirements separately from repository facts and remains awaiting human review. No human annotation or approval is claimed.

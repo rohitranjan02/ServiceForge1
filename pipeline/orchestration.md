@@ -42,6 +42,27 @@ When the request explicitly asks for a requirements-only Phase 1 run, the existi
 
 If any step produces something that doesn't match its input (a spec with no Definition of Done, code that doesn't match the spec, tests that can't run), stop and surface that to a human rather than proceeding on a guess. This pipeline has no silent fallback.
 
+## A3 planning workflow — Feature 2 Parts Reservation
+
+The A3 workflow is a planning-only extension using this document-driven pipeline; the repository has no separate orchestration service or automatic approval system. Run stages explicitly through `.github/prompts/a3-planning.prompt.md` or by following the handoffs below. Preserve each stage output unchanged after handoff; a later role must request a visible amendment rather than silently editing an earlier agent's approved artifact.
+
+| Order | Logical role / existing agent | Input | Output | Gate |
+|---|---|---|---|---|
+| 1 | Requirements Agent / `.claude/agents/ba-agent.md` | Feature 2 homework brief, Feature 1 spec and decisions, repository evidence | Additive A3 requirements supplement in root `requirements.md` plus handoff | Stop if requirements or business decisions are materially unclear |
+| 2 | Design Agent / `.claude/agents/design-agent.md` | Requirements handoff and relevant architecture | `architecture-adr.md` | Stop and obtain explicit human design approval; do not invoke Build Agent before approval |
+| 3 | Build Agent / `.claude/agents/developer-agent.md` in A3 planning-only mode | Human-approved ADR and requirements | `implementation-plan.md`, four to six ordered tasks | Planning only; no source changes or tests |
+| 4 | Test Agent / `.claude/agents/tester-agent.md` in A3 planning-only mode | Requirements, approved ADR, implementation plan | Test scenarios and expected outcomes for `design-review.md` / package | Planning only; do not execute tests |
+| 5 | Orchestrator / human driver | Preserved stage outputs and test-plan report | Four A3 Markdown documents | Stop for explicit human review/approval of planned test results before claiming final delivery |
+
+### A3 approval and handoff rules
+
+- Human design approval is a hard prerequisite for Build Agent planning, not the same control as the runtime reservation critic. The critic must independently approve every reservation before that reservation is finalized; job notes cannot supersede it.
+- The final human checkpoint approves the Test Agent's planned validation findings. No application tests are run in this homework, so planned checks must never be reported as executed results. Keep the delivery state `Pending human approval` until the user actually approves; do not infer approval from a request to create the package.
+- Pass each agent only the listed input and relevant repository references. Preserve input/output files; record missing information and stop when an unresolved business decision blocks a safe design or plan.
+- If an agent proposes scope expansion, changes Feature 1 booking or travel-buffer rules, adds database infrastructure or low-stock alerts, rebuilds the calendar, or treats notes as authority over system rules, stop and request correction.
+- If an invoked agent returns no usable output, mark that stage blocked and stop; never attribute an orchestrator-authored fallback to the agent or proceed as if the handoff succeeded. Any manual fallback requires an explicit human decision and must be recorded in the package.
+- On the final gate, assemble exactly `architecture-adr.md`, `design-review.md`, `implementation-plan.md`, and `agent-blueprint.md` as separate Markdown files. The repository has no established homework directory; place them at the repository root unless a human directs otherwise.
+
 ## Human checkpoints
 
 A human should look at the output of step 1 (the spec) before step 2 starts — specs are cheap to correct, code is not. Everything else can run unattended unless something trips the safe-recovery condition above.
