@@ -10,8 +10,10 @@ Decisions made while building Feature 1 that later features may need to retrieve
 
 **Where it lives in code:** `backend/src/main/java/com/serviceforge/service/TechnicianAvailabilityService.java`, `TRAVEL_BUFFER_MINUTES` constant.
 
-## Decision: overlap detection compares exact start times, not intervals
+## Historical defect: overlap detection compared exact start times
 
-**What was decided (and should probably be reconsidered):** the current overlap check in `bookJob(...)` rejects a new booking only if its start time exactly matches an existing booking's start time. It does not check whether the two time ranges genuinely overlap.
+**Original behavior:** the overlap check in `bookJob(...)` rejected a new booking only if its start time exactly matched an existing booking's start time. It did not check whether the two time ranges genuinely overlapped.
 
-**Why it matters:** this is a live bug, not a design choice anyone defended. It means two jobs with different-but-overlapping start times for the same technician are both silently accepted. Anything that assumes "a technician's booked slots never overlap" is currently assuming something the code doesn't guarantee.
+**Resolution:** fixed during the Fix the Bug, Twice kata. The service now checks buffered time windows for the same technician and protects the check-and-save operation with the in-memory store lock. The 45-minute buffer above remains the scheduling rule; the overlap fix does not replace or remove it.
+
+**Regression scenario:** a scheduled 09:00-11:00 job and a new 10:00-12:00 job for the same technician must not both be accepted. See `backend/src/test/java/com/serviceforge/service/TechnicianAvailabilityServiceTest.java`.

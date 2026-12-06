@@ -1,0 +1,353 @@
+{
+  "schema_version": 1,
+  "memories": [
+    {
+      "memory_id": "3af508cd00fc6a5fabafa8d86b0d5fefb93bb73d1528155da1d6d9875b5b88df",
+      "namespace": "serviceforge:assignment1:development",
+      "repository": "serviceforge",
+      "branch": "assignment1",
+      "environment": "development",
+      "feature": "feature-1",
+      "source_task": "feature-1-overlap-booking",
+      "timestamp": "2026-12-06T07:18:03.339Z",
+      "type_tag": "architectural_decision",
+      "status": "retained",
+      "retention_decision": "retain",
+      "verification_status": "verified",
+      "confidence": 0.95,
+      "confidence_rationale": "Extracted directly from the Feature 1 decision log; see its source reference.",
+      "source_reference": "pipeline/decisions/feature-1-decisions.md",
+      "summary": "**What was decided:** every booked job reserves not just its own start/end time on a technician's calendar, but an additional 45-minute travel buffer, to account for the technician getting to the next job. This is encoded as `TRAVEL_BUFFER_MINUTES = 45` in `TechnicianAvailabilityService`.",
+      "details": "**What was decided:** every booked job reserves not just its own start/end time on a technician's calendar, but an additional 45-minute travel buffer, to account for the technician getting to the next job. This is encoded as `TRAVEL_BUFFER_MINUTES = 45` in `TechnicianAvailabilityService`.",
+      "root_cause": "",
+      "resolution": "",
+      "outcome": "**What was decided:** every booked job reserves not just its own start/end time on a technician's calendar, but an additional 45-minute travel buffer, to account for the technician getting to the next job. This is encoded as `TRAVEL_BUFFER_MINUTES = 45` in `TechnicianAvailabilityService`.",
+      "tags": [
+        "travel-buffer"
+      ]
+    },
+    {
+      "memory_id": "a4f90a2551dc051ef61a7c049b92b1fd76f03326f53307b817c8fa58e3b0b25e",
+      "namespace": "serviceforge:assignment1:development",
+      "repository": "serviceforge",
+      "branch": "assignment1",
+      "environment": "development",
+      "feature": "feature-1",
+      "source_task": "feature-1-overlap-booking",
+      "timestamp": "2026-12-06T07:18:03.352Z",
+      "type_tag": "feature_dependency",
+      "status": "retained",
+      "retention_decision": "retain",
+      "verification_status": "verified",
+      "confidence": 0.95,
+      "confidence_rationale": "Extracted directly from the Feature 1 decision log; see its source reference.",
+      "source_reference": "pipeline/decisions/feature-1-decisions.md",
+      "summary": "**Why it matters beyond Feature 1:** this buffer is what actually limits how many jobs — and, later, how many parts-reservations tied to those jobs — can realistically be scheduled for one technician in a day. Anything built on top of the calendar that reasons about \"how many jobs can fit today\" needs this number, not a guess.",
+      "details": "**Why it matters beyond Feature 1:** this buffer is what actually limits how many jobs — and, later, how many parts-reservations tied to those jobs — can realistically be scheduled for one technician in a day. Anything built on top of the calendar that reasons about \"how many jobs can fit today\" needs this number, not a guess.",
+      "root_cause": "",
+      "resolution": "",
+      "outcome": "**Why it matters beyond Feature 1:** this buffer is what actually limits how many jobs — and, later, how many parts-reservations tied to those jobs — can realistically be scheduled for one technician in a day. Anything built on top of the calendar that reasons about \"how many jobs can fit today\" needs this number, not a guess.",
+      "tags": [
+        "travel-buffer"
+      ]
+    },
+    {
+      "memory_id": "084f26d2c2b726a949e81030bdb6fcc7c717dd3e0a8bc3f6888b6fdd428deb9f",
+      "namespace": "serviceforge:assignment1:development",
+      "repository": "serviceforge",
+      "branch": "assignment1",
+      "environment": "development",
+      "feature": "feature-1",
+      "source_task": "feature-1-overlap-booking",
+      "timestamp": "2026-12-06T07:18:03.360Z",
+      "type_tag": "domain_fact",
+      "status": "retained",
+      "retention_decision": "retain",
+      "verification_status": "verified",
+      "confidence": 0.95,
+      "confidence_rationale": "Extracted directly from the Feature 1 decision log; see its source reference.",
+      "source_reference": "pipeline/decisions/feature-1-decisions.md",
+      "summary": "**Where it lives in code:** `backend/src/main/java/com/serviceforge/service/TechnicianAvailabilityService.java`, `TRAVEL_BUFFER_MINUTES` constant.",
+      "details": "**Where it lives in code:** `backend/src/main/java/com/serviceforge/service/TechnicianAvailabilityService.java`, `TRAVEL_BUFFER_MINUTES` constant.",
+      "root_cause": "",
+      "resolution": "",
+      "outcome": "**Where it lives in code:** `backend/src/main/java/com/serviceforge/service/TechnicianAvailabilityService.java`, `TRAVEL_BUFFER_MINUTES` constant.",
+      "tags": [
+        "travel-buffer"
+      ]
+    },
+    {
+      "memory_id": "202ca96f24f9dfe390866e863730c77e7865d73c59ab56524f705ad26ba15f16",
+      "namespace": "serviceforge:assignment1:development",
+      "repository": "serviceforge",
+      "branch": "assignment1",
+      "environment": "development",
+      "feature": "feature-1",
+      "source_task": "feature-1-overlap-booking",
+      "timestamp": "2026-12-06T07:18:03.367Z",
+      "type_tag": "bug_resolution",
+      "status": "retained",
+      "retention_decision": "retain",
+      "verification_status": "unverified",
+      "confidence": 0.7,
+      "confidence_rationale": "Extracted directly from the Feature 1 decision log; see its source reference.",
+      "source_reference": "pipeline/decisions/feature-1-decisions.md",
+      "summary": "**Original behavior:** the overlap check in `bookJob(...)` rejected a new booking only if its start time exactly matched an existing booking's start time. It did not check whether the two time ranges genuinely overlapped.",
+      "details": "**Original behavior:** the overlap check in `bookJob(...)` rejected a new booking only if its start time exactly matched an existing booking's start time. It did not check whether the two time ranges genuinely overlapped.",
+      "root_cause": "**Original behavior:** the overlap check in `bookJob(...)` rejected a new booking only if its start time exactly matched an existing booking's start time. It did not check whether the two time ranges genuinely overlapped.",
+      "resolution": "",
+      "outcome": "**Original behavior:** the overlap check in `bookJob(...)` rejected a new booking only if its start time exactly matched an existing booking's start time. It did not check whether the two time ranges genuinely overlapped.",
+      "tags": [
+        "booking",
+        "overlap"
+      ]
+    },
+    {
+      "memory_id": "13be277fd6f73dbcbb709019c2535e848ed4552fd4b2d1351d1c7b2a36f17e56",
+      "namespace": "serviceforge:assignment1:development",
+      "repository": "serviceforge",
+      "branch": "assignment1",
+      "environment": "development",
+      "feature": "feature-1",
+      "source_task": "feature-1-overlap-booking",
+      "timestamp": "2026-12-06T07:18:03.375Z",
+      "type_tag": "implementation_decision",
+      "status": "retained",
+      "retention_decision": "retain",
+      "verification_status": "unverified",
+      "confidence": 0.7,
+      "confidence_rationale": "Extracted directly from the Feature 1 decision log; see its source reference.",
+      "source_reference": "pipeline/decisions/feature-1-decisions.md",
+      "summary": "**Resolution:** fixed during the Fix the Bug, Twice kata. The service now checks buffered time windows for the same technician and protects the check-and-save operation with the in-memory store lock. The 45-minute buffer above remains the scheduling rule; the overlap fix does not replace or remove it.",
+      "details": "**Resolution:** fixed during the Fix the Bug, Twice kata. The service now checks buffered time windows for the same technician and protects the check-and-save operation with the in-memory store lock. The 45-minute buffer above remains the scheduling rule; the overlap fix does not replace or remove it.",
+      "root_cause": "",
+      "resolution": "**Resolution:** fixed during the Fix the Bug, Twice kata. The service now checks buffered time windows for the same technician and protects the check-and-save operation with the in-memory store lock. The 45-minute buffer above remains the scheduling rule; the overlap fix does not replace or remove it.",
+      "outcome": "**Resolution:** fixed during the Fix the Bug, Twice kata. The service now checks buffered time windows for the same technician and protects the check-and-save operation with the in-memory store lock. The 45-minute buffer above remains the scheduling rule; the overlap fix does not replace or remove it.",
+      "tags": [
+        "overlap",
+        "scheduling",
+        "travel-buffer"
+      ]
+    },
+    {
+      "memory_id": "4b2d5c7c7c7a0eb26b0e8e2bdfb8e09d299df6479e9eb89f9c52e183e8815a17",
+      "namespace": "serviceforge:assignment1:development",
+      "repository": "serviceforge",
+      "branch": "assignment1",
+      "environment": "development",
+      "feature": "feature-1",
+      "source_task": "feature-1-overlap-booking",
+      "timestamp": "2026-12-06T07:18:03.381Z",
+      "type_tag": "execution_outcome",
+      "status": "retained",
+      "retention_decision": "retain",
+      "verification_status": "unverified",
+      "confidence": 0.7,
+      "confidence_rationale": "Extracted directly from the Feature 1 decision log; see its source reference.",
+      "source_reference": "pipeline/decisions/feature-1-decisions.md",
+      "summary": "**Regression scenario:** a scheduled 09:00-11:00 job and a new 10:00-12:00 job for the same technician must not both be accepted. See `backend/src/test/java/com/serviceforge/service/TechnicianAvailabilityServiceTest.java`.",
+      "details": "**Regression scenario:** a scheduled 09:00-11:00 job and a new 10:00-12:00 job for the same technician must not both be accepted. See `backend/src/test/java/com/serviceforge/service/TechnicianAvailabilityServiceTest.java`.",
+      "root_cause": "",
+      "resolution": "",
+      "outcome": "**Regression scenario:** a scheduled 09:00-11:00 job and a new 10:00-12:00 job for the same technician must not both be accepted. See `backend/src/test/java/com/serviceforge/service/TechnicianAvailabilityServiceTest.java`.",
+      "tags": [
+        "overlap"
+      ]
+    }
+  ],
+  "audits": [
+    {
+      "action": "retained",
+      "source_task": "feature-1-overlap-booking",
+      "namespace": "serviceforge:assignment1:development",
+      "reason": "Candidate passed retention checks",
+      "memory_id": "5b37cc0f52d86c41576616be1d5ec6a74f1415e92510d7ecc620d35639598236",
+      "type_tag": "architectural_decision",
+      "timestamp": "2026-12-06T07:08:09.878Z"
+    },
+    {
+      "action": "retained",
+      "source_task": "feature-1-overlap-booking",
+      "namespace": "serviceforge:assignment1:development",
+      "reason": "Candidate passed retention checks",
+      "memory_id": "fb334cc5c5a0ae1cded60eadb21e63440b32ca3dad4bfcfc84f44778cb88c841",
+      "type_tag": "bug_resolution",
+      "timestamp": "2026-12-06T07:08:09.886Z"
+    },
+    {
+      "action": "retained",
+      "source_task": "feature-1-overlap-booking",
+      "namespace": "serviceforge:assignment1:development",
+      "reason": "Candidate passed retention checks",
+      "memory_id": "43eebdbc1307116d92419e46fe4387f204b52b8d9175955f0898852f9c8e50b5",
+      "type_tag": "architectural_decision",
+      "timestamp": "2026-12-06T07:08:40.726Z"
+    },
+    {
+      "action": "retained",
+      "source_task": "feature-1-overlap-booking",
+      "namespace": "serviceforge:assignment1:development",
+      "reason": "Candidate passed retention checks",
+      "memory_id": "76be3bae4ca48672050fd000f9d0042290b0cc1810c351b295157c6fd00f220b",
+      "type_tag": "bug_resolution",
+      "timestamp": "2026-12-06T07:08:40.734Z"
+    },
+    {
+      "action": "retrieval",
+      "namespace": "serviceforge:assignment1:development",
+      "feature": "feature-2",
+      "query_hash": "683f29955f1cb2177b8d77be0572f2742223eb480fbd4bb89457fac3f3ea13c9",
+      "included_memory_ids": [
+        "5b37cc0f52d86c41576616be1d5ec6a74f1415e92510d7ecc620d35639598236"
+      ],
+      "excluded_memory_ids": [
+        "43eebdbc1307116d92419e46fe4387f204b52b8d9175955f0898852f9c8e50b5",
+        "76be3bae4ca48672050fd000f9d0042290b0cc1810c351b295157c6fd00f220b"
+      ],
+      "token_usage": 208,
+      "token_budget": 500,
+      "timestamp": "2026-12-06T07:08:40.934Z"
+    },
+    {
+      "action": "deleted",
+      "namespace": "serviceforge:assignment1:development",
+      "memory_id": "5b37cc0f52d86c41576616be1d5ec6a74f1415e92510d7ecc620d35639598236",
+      "timestamp": "2026-12-06T07:10:26.488Z"
+    },
+    {
+      "action": "deleted",
+      "namespace": "serviceforge:assignment1:development",
+      "memory_id": "fb334cc5c5a0ae1cded60eadb21e63440b32ca3dad4bfcfc84f44778cb88c841",
+      "timestamp": "2026-12-06T07:10:26.644Z"
+    },
+    {
+      "action": "duplicate",
+      "source_task": "feature-1-overlap-booking",
+      "namespace": "serviceforge:assignment1:development",
+      "reason": "Equivalent memory already exists",
+      "memory_id": "43eebdbc1307116d92419e46fe4387f204b52b8d9175955f0898852f9c8e50b5",
+      "timestamp": "2026-12-06T07:10:26.805Z"
+    },
+    {
+      "action": "duplicate",
+      "source_task": "feature-1-overlap-booking",
+      "namespace": "serviceforge:assignment1:development",
+      "reason": "Equivalent memory already exists",
+      "memory_id": "76be3bae4ca48672050fd000f9d0042290b0cc1810c351b295157c6fd00f220b",
+      "timestamp": "2026-12-06T07:10:26.814Z"
+    },
+    {
+      "action": "retrieval",
+      "namespace": "serviceforge:assignment1:development",
+      "feature": "feature-2",
+      "query_hash": "683f29955f1cb2177b8d77be0572f2742223eb480fbd4bb89457fac3f3ea13c9",
+      "included_memory_ids": [
+        "43eebdbc1307116d92419e46fe4387f204b52b8d9175955f0898852f9c8e50b5"
+      ],
+      "excluded_memory_ids": [
+        "76be3bae4ca48672050fd000f9d0042290b0cc1810c351b295157c6fd00f220b"
+      ],
+      "token_usage": 436,
+      "token_budget": 500,
+      "timestamp": "2026-12-06T07:10:26.985Z"
+    },
+    {
+      "action": "deleted",
+      "namespace": "serviceforge:assignment1:development",
+      "memory_id": "43eebdbc1307116d92419e46fe4387f204b52b8d9175955f0898852f9c8e50b5",
+      "timestamp": "2026-12-06T07:18:03.025Z"
+    },
+    {
+      "action": "deleted",
+      "namespace": "serviceforge:assignment1:development",
+      "memory_id": "76be3bae4ca48672050fd000f9d0042290b0cc1810c351b295157c6fd00f220b",
+      "timestamp": "2026-12-06T07:18:03.184Z"
+    },
+    {
+      "action": "retained",
+      "source_task": "feature-1-overlap-booking",
+      "namespace": "serviceforge:assignment1:development",
+      "reason": "Candidate passed retention checks",
+      "memory_id": "3af508cd00fc6a5fabafa8d86b0d5fefb93bb73d1528155da1d6d9875b5b88df",
+      "type_tag": "architectural_decision",
+      "timestamp": "2026-12-06T07:18:03.346Z"
+    },
+    {
+      "action": "retained",
+      "source_task": "feature-1-overlap-booking",
+      "namespace": "serviceforge:assignment1:development",
+      "reason": "Candidate passed retention checks",
+      "memory_id": "a4f90a2551dc051ef61a7c049b92b1fd76f03326f53307b817c8fa58e3b0b25e",
+      "type_tag": "feature_dependency",
+      "timestamp": "2026-12-06T07:18:03.355Z"
+    },
+    {
+      "action": "retained",
+      "source_task": "feature-1-overlap-booking",
+      "namespace": "serviceforge:assignment1:development",
+      "reason": "Candidate passed retention checks",
+      "memory_id": "084f26d2c2b726a949e81030bdb6fcc7c717dd3e0a8bc3f6888b6fdd428deb9f",
+      "type_tag": "domain_fact",
+      "timestamp": "2026-12-06T07:18:03.363Z"
+    },
+    {
+      "action": "retained",
+      "source_task": "feature-1-overlap-booking",
+      "namespace": "serviceforge:assignment1:development",
+      "reason": "Candidate passed retention checks",
+      "memory_id": "202ca96f24f9dfe390866e863730c77e7865d73c59ab56524f705ad26ba15f16",
+      "type_tag": "bug_resolution",
+      "timestamp": "2026-12-06T07:18:03.370Z"
+    },
+    {
+      "action": "retained",
+      "source_task": "feature-1-overlap-booking",
+      "namespace": "serviceforge:assignment1:development",
+      "reason": "Candidate passed retention checks",
+      "memory_id": "13be277fd6f73dbcbb709019c2535e848ed4552fd4b2d1351d1c7b2a36f17e56",
+      "type_tag": "implementation_decision",
+      "timestamp": "2026-12-06T07:18:03.377Z"
+    },
+    {
+      "action": "retained",
+      "source_task": "feature-1-overlap-booking",
+      "namespace": "serviceforge:assignment1:development",
+      "reason": "Candidate passed retention checks",
+      "memory_id": "4b2d5c7c7c7a0eb26b0e8e2bdfb8e09d299df6479e9eb89f9c52e183e8815a17",
+      "type_tag": "execution_outcome",
+      "timestamp": "2026-12-06T07:18:03.383Z"
+    },
+    {
+      "action": "retrieval",
+      "namespace": "serviceforge:assignment1:development",
+      "feature": "feature-2",
+      "query_hash": "683f29955f1cb2177b8d77be0572f2742223eb480fbd4bb89457fac3f3ea13c9",
+      "included_memory_ids": [
+        "3af508cd00fc6a5fabafa8d86b0d5fefb93bb73d1528155da1d6d9875b5b88df"
+      ],
+      "excluded_memory_ids": [
+        "084f26d2c2b726a949e81030bdb6fcc7c717dd3e0a8bc3f6888b6fdd428deb9f",
+        "a4f90a2551dc051ef61a7c049b92b1fd76f03326f53307b817c8fa58e3b0b25e"
+      ],
+      "token_usage": 443,
+      "token_budget": 500,
+      "timestamp": "2026-12-06T07:18:03.548Z"
+    },
+    {
+      "action": "retrieval",
+      "namespace": "serviceforge:assignment1:development",
+      "feature": "feature-2",
+      "query_hash": "683f29955f1cb2177b8d77be0572f2742223eb480fbd4bb89457fac3f3ea13c9",
+      "included_memory_ids": [
+        "3af508cd00fc6a5fabafa8d86b0d5fefb93bb73d1528155da1d6d9875b5b88df"
+      ],
+      "excluded_memory_ids": [
+        "a4f90a2551dc051ef61a7c049b92b1fd76f03326f53307b817c8fa58e3b0b25e",
+        "084f26d2c2b726a949e81030bdb6fcc7c717dd3e0a8bc3f6888b6fdd428deb9f"
+      ],
+      "token_usage": 443,
+      "token_budget": 500,
+      "timestamp": "2026-12-06T07:19:48.085Z"
+    }
+  ]
+}
