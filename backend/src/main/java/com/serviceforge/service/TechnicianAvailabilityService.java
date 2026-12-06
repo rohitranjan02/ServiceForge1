@@ -1,6 +1,7 @@
 package com.serviceforge.service;
 
 import com.serviceforge.data.MockDataStore;
+import com.serviceforge.dto.TechnicianAvailabilityResponse;
 import com.serviceforge.model.Job;
 import com.serviceforge.model.JobStatus;
 import com.serviceforge.model.Technician;
@@ -46,19 +47,65 @@ public class TechnicianAvailabilityService {
         return dataStore.getJobsForTechnician(technicianId);
     }
 
+    public Optional<Job> findConflictingJob(
+            Long technicianId, LocalDateTime startTime, LocalDateTime endTime) {
+        return findConflictingJob(technicianId, null, startTime, endTime);
+    }
+
+    public Optional<Job> findConflictingJob(
+            Long technicianId, Long excludedJobId, LocalDateTime startTime, LocalDateTime endTime) {
+        return dataStore.getJobsForTechnician(technicianId).stream()
+                .filter(existing -> !existing.getId().equals(excludedJobId))
+                .filter(existing -> overlapsWithTravelBuffer(existing, startTime, endTime))
+                .findFirst();
+    }
+
+    public boolean isAvailable(Long technicianId, LocalDateTime startTime, LocalDateTime endTime) {
+        if (findTechnician(technicianId).isEmpty()) {
+            throw new IllegalArgumentException("No technician with id " + technicianId);
+        }
+        validateWindow(startTime, endTime);
+        return findConflictingJob(technicianId, startTime, endTime).isEmpty();
+    }
+
+    public TechnicianAvailabilityResponse checkJobAvailability(
+            Long jobId, Long technicianId, LocalDateTime windowStart, LocalDateTime windowEnd) {
+        validateWindow(windowStart, windowEnd);
+        Technician technician = dataStore.findTechnician(technicianId)
+                .orElseThrow(() -> new IllegalArgumentException("No technician with id " + technicianId));
+        Job job = dataStore.findJob(jobId)
+                .orElseThrow(() -> new IllegalArgumentException("No job with id " + jobId));
+        if (job.getStatus() != JobStatus.SCHEDULED) {
+            throw new IllegalArgumentException("Job " + jobId + " is not scheduled");
+        }
+        if (!job.getStartTime().equals(windowStart) || !job.getEndTime().equals(windowEnd)) {
+            throw new IllegalArgumentException("Window must match the scheduled time for job " + jobId);
+        }
+
+        Optional<Job> conflict = findConflictingJob(technicianId, jobId, windowStart, windowEnd);
+        boolean available = conflict.isEmpty();
+        String reason = available
+                ? "Technician is available for the requested time window."
+                : "A conflicting job is scheduled from " + conflict.orElseThrow().getStartTime()
+                        + " to " + conflict.orElseThrow().getEndTime() + ".";
+        return new TechnicianAvailabilityResponse(
+                String.valueOf(jobId),
+                technician.getId(),
+                available,
+                reason,
+                TRAVEL_BUFFER_MINUTES,
+                conflict.map(Job::getStartTime).orElse(null),
+                conflict.map(Job::getEndTime).orElse(null));
+    }
+
     /** Books a new job for a technician, rejecting conflicts with existing bookings. */
     public Job bookJob(Long technicianId, String customerName, LocalDateTime startTime, LocalDateTime endTime) {
         synchronized (dataStore) {
             Technician technician = dataStore.findTechnician(technicianId)
                     .orElseThrow(() -> new IllegalArgumentException("No technician with id " + technicianId));
 
-            List<Job> existingJobs = dataStore.getJobsForTechnician(technicianId);
-
-            boolean hasConflict = existingJobs.stream()
-                    .anyMatch(existing ->
-                            startTime.isBefore(existing.getEndTime().plusMinutes(TRAVEL_BUFFER_MINUTES))
-                                    && existing.getStartTime().isBefore(
-                                            endTime.plusMinutes(TRAVEL_BUFFER_MINUTES)));
+            validateWindow(startTime, endTime);
+            boolean hasConflict = findConflictingJob(technicianId, startTime, endTime).isPresent();
 
             if (hasConflict) {
                 throw new IllegalStateException(
@@ -68,6 +115,17 @@ public class TechnicianAvailabilityService {
             Job job = new Job(dataStore.nextJobId(), technicianId, customerName, startTime, endTime,
                     JobStatus.SCHEDULED);
             return dataStore.save(job);
+        }
+    }
+
+    private boolean overlapsWithTravelBuffer(Job existing, LocalDateTime startTime, LocalDateTime endTime) {
+        return startTime.isBefore(existing.getEndTime().plusMinutes(TRAVEL_BUFFER_MINUTES))
+                && existing.getStartTime().isBefore(endTime.plusMinutes(TRAVEL_BUFFER_MINUTES));
+    }
+
+    private void validateWindow(LocalDateTime startTime, LocalDateTime endTime) {
+        if (startTime == null || endTime == null || !endTime.isAfter(startTime)) {
+            throw new IllegalArgumentException("Window end must be after window start");
         }
     }
 }

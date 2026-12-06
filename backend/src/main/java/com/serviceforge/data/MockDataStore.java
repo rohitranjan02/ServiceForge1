@@ -53,6 +53,10 @@ public class MockDataStore {
         return technicians.stream().filter(t -> t.getId().equals(id)).findFirst();
     }
 
+    public synchronized Optional<Job> findJob(Long id) {
+        return jobs.stream().filter(job -> job.getId().equals(id)).findFirst();
+    }
+
     public synchronized List<Job> getJobsForTechnician(Long technicianId) {
         return jobs.stream()
                 .filter(j -> j.getTechnicianId().equals(technicianId))
