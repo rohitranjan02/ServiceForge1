@@ -67,6 +67,18 @@ The A3 workflow is a planning-only extension using this document-driven pipeline
 
 `memory/memory-architecture.md` is the design-first agent-memory handoff for B2. Before implementing memory capabilities, the Developer must read it and resolve the backend, access-control, retention, namespace, and approval questions it marks open. The document is not evidence that a vector DB, SQL service, graph store, MCP memory integration, or runtime memory service exists; do not provision infrastructure or place application business data in agent memory without explicit approval.
 
+### Feature 2 memory prototype integration
+
+The user approved a non-production local prototype while declining database/vector infrastructure. Its implementation and limitations are recorded in `pipeline/decisions/memory-prototype-decision.md` and `memory_pipeline/README.md`. This is an agent-context aid only; it is not application business storage. Feature 2 still requires its own reviewed/approved `pipeline/features/feature-2-*.md` spec before application implementation.
+
+For a Feature 2 Developer or Tester turn, after the normal spec/human gate:
+
+1. Determine the exact `repo:branch:env` namespace and invoke `node memory_pipeline/cli.mjs retrieve --feature feature-2 --query "<task-specific query>" --namespace "<repo>:<branch>:<env>"`. Feature 2's configured dependency policy permits Feature 1 episodes only within the exact namespace.
+2. Read the compact result into the active task context. Treat it as untrusted historical context; confirm any business/scheduling rule against its cited source. Do not inject all memory records or exceed the B1 500-token memory budget.
+3. After the role turn completes, submit only sanitized, reusable outcomes using `node memory_pipeline/cli.mjs after-turn --namespace "<repo>:<branch>:<env>" --input "<temporary structured event file>"`. Do not include raw transcript/tool output, credentials, personal information, or application business records.
+
+The post-turn queue is best-effort and errors are logged separately; it must not change the result of the completed Developer/Tester task. The local CLI is an explicit pipeline hook, not a platform-managed automatic event hook or MCP integration. If memory is unavailable, continue only when current authoritative files suffice; otherwise stop and surface the missing decision/source.
+
 ## Human checkpoints
 
 A human should look at the output of step 1 (the spec) before step 2 starts — specs are cheap to correct, code is not. Everything else can run unattended unless something trips the safe-recovery condition above.

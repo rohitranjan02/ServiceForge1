@@ -38,6 +38,7 @@ npm start                    # serves http://localhost:4200
 | The orchestration pipeline (tool-agnostic, read this first) | `pipeline/orchestration.md` |
 | Agent role definitions (BA / Developer / Tester) | `.claude/agents/*.md` — plain markdown with a small YAML header for Claude Code; readable as-is by any tool |
 | Skills (reusable how-to knowledge) | `.claude/skills/*/SKILL.md` |
+| Feature 2 agent-memory prototype | `memory_pipeline/` and `memory/memory-architecture.md` |
 | Feature specifications (one file per feature — see the [feature-spec convention](pipeline/features/feature-1-technician-availability.md)) | `pipeline/features/feature-N-<slug>.md` |
 | Decisions made while building a feature (what later features must remember) | `pipeline/decisions/feature-N-decisions.md` |
 | Project-wide rules | added under `pipeline/rules/` as they're written — none exist yet; the first one gets created the first time a shipped bug needs a standing rule against recurring |
@@ -47,6 +48,7 @@ npm start                    # serves http://localhost:4200
 - **Backend (Java/Spring Boot):** package-by-layer (`model`, `data`, `service`, `controller`, `dto`); constructor injection, no field injection; REST endpoints return `ResponseEntity<T>`; validation errors return `400` with an `ApiError` body; not-found returns `404` with an `ApiError` body.
 - **Frontend (Angular):** one component per screen area under `src/app/`; HTTP calls isolated in `services/`; no business logic in components — components render and delegate.
 - **Both:** no real database, no external services — mock/in-memory data only, seeded at startup. Do not introduce a database dependency without an explicit decision recorded in `pipeline/decisions/`.
+- **Agent memory:** `memory_pipeline/` is a local, non-production prototype for AI-agent context only. It must not store application business records. Read `memory/memory-architecture.md`; do not treat the JSON file store, lexical-vector ranking, or local hooks as production persistence or semantic embeddings.
 
 ## Cross-tool notes
 

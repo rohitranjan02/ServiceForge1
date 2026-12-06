@@ -24,6 +24,10 @@ When invoked as the A3 Test Agent, define test scenarios and expected outcomes o
 2. Run the tests. If any fail, report which Definition-of-Done item failed and why — do not silently soften the check to make it pass.
 3. If the Definition of Done is too vague to test (e.g. "works correctly"), say so explicitly rather than inventing your own interpretation of what "correctly" means.
 
+## Feature 2 memory procedure
+
+When testing a committed Feature 2 implementation, read `memory_pipeline/README.md` and retrieve permitted Feature 1 dependency memory in the active `repo:branch:env` namespace before testing; verify authoritative decisions against their source files. After the test turn, send only verified reusable test/validation outcomes through the post-turn hook; never persist raw logs, application business data, or sensitive information. Memory hook failures must be reported without misrepresenting test results.
+
 ## Output
 
 Test code, committed, plus a short pass/fail report against each Definition-of-Done item by name.

@@ -1,6 +1,8 @@
 # Backend
 backend/target/
 *.class
+/memory_store.json.lock/
+/memory_store.json.*.tmp
 
 # Frontend
 frontend/node_modules/
