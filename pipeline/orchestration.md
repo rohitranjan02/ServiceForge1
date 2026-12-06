@@ -63,6 +63,10 @@ The A3 workflow is a planning-only extension using this document-driven pipeline
 - If an invoked agent returns no usable output, mark that stage blocked and stop; never attribute an orchestrator-authored fallback to the agent or proceed as if the handoff succeeded. Any manual fallback requires an explicit human decision and must be recorded in the package.
 - On the final gate, assemble exactly `architecture-adr.md`, `design-review.md`, `implementation-plan.md`, and `agent-blueprint.md` as separate Markdown files. The repository has no established homework directory; place them at the repository root unless a human directs otherwise.
 
+### Feature 2 B2 memory-design handoff
+
+`memory/memory-architecture.md` is the design-first agent-memory handoff for B2. Before implementing memory capabilities, the Developer must read it and resolve the backend, access-control, retention, namespace, and approval questions it marks open. The document is not evidence that a vector DB, SQL service, graph store, MCP memory integration, or runtime memory service exists; do not provision infrastructure or place application business data in agent memory without explicit approval.
+
 ## Human checkpoints
 
 A human should look at the output of step 1 (the spec) before step 2 starts — specs are cheap to correct, code is not. Everything else can run unattended unless something trips the safe-recovery condition above.

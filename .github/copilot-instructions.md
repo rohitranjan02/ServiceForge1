@@ -14,6 +14,8 @@ The runnable Fix the Bug, Twice kata is `.github/prompts/fix-the-bug-twice.promp
 
 The A3 Feature 2 planning-only workflow is defined in `pipeline/orchestration.md` and entered through `.github/prompts/a3-planning.prompt.md`. Follow its human approval gates; Build and Test roles must remain planning-only for this homework.
 
+The Feature 2 agent memory design for B2 is `memory/memory-architecture.md`. Treat it as a design artifact, not an implemented service: do not add memory infrastructure or store application inventory/reservation data in agent memory without explicit approval.
+
 ## Role definitions
 
 The BA, Developer, and Tester roles are defined in full under `.claude/agents/*.md`. They were written in Claude Code's subagent format (a small YAML header, then the role body) but the content is plain markdown — read and follow them the same way you'd follow any instruction file. Reusable slash-command versions of the same three roles are in `.github/prompts/` if you'd rather invoke them that way.
