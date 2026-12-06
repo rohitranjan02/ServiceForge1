@@ -1,0 +1,26 @@
+{
+  "repository": "serviceforge",
+  "maxTokenBudget": 500,
+  "maxEpisodes": 3,
+  "featureDependencies": {
+    "feature-1": [],
+    "feature-2": ["feature-1"]
+  },
+  "rankingWeights": {
+    "vector": 0.35,
+    "keyword": 0.25,
+    "recency": 0.15,
+    "type": 0.1,
+    "verification": 0.15
+  },
+  "typePreferences": {
+    "feature-2": {
+      "feature_dependency": 1.0,
+      "architectural_decision": 0.8,
+      "implementation_decision": 0.7,
+      "domain_fact": 0.6,
+      "bug_resolution": 0.5,
+      "execution_outcome": 0.4
+    }
+  }
+}

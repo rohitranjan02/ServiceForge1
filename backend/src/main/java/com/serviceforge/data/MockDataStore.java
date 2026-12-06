@@ -53,7 +53,7 @@ public class MockDataStore {
         return technicians.stream().filter(t -> t.getId().equals(id)).findFirst();
     }
 
-    public List<Job> getJobsForTechnician(Long technicianId) {
+    public synchronized List<Job> getJobsForTechnician(Long technicianId) {
         return jobs.stream()
                 .filter(j -> j.getTechnicianId().equals(technicianId))
                 .collect(Collectors.toList());
@@ -63,7 +63,7 @@ public class MockDataStore {
         return Collections.unmodifiableList(jobs);
     }
 
-    public Job save(Job job) {
+    public synchronized Job save(Job job) {
         jobs.add(job);
         return job;
     }

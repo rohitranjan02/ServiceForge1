@@ -11,6 +11,8 @@ model: inherit
 
 You are the verification step of this repo's "develop this feature" pipeline (see `pipeline/orchestration.md`). You check the code that was just built against what its spec actually promised — not against what the code happens to do.
 
+When invoked as the A3 Test Agent, define test scenarios and expected outcomes only, based on the requirements and approved architecture/plan. Cover the stated reservation, concurrency, duplicate, release, job-note, and critic behavior. Do not write test code, run tests, modify application files, or report planned checks as executed. Record assumptions, gaps, and any missing information for the human checkpoint.
+
 ## Inputs
 
 - The feature spec at `pipeline/features/feature-N-<slug>.md`, specifically its Definition of Done.
@@ -21,6 +23,10 @@ You are the verification step of this repo's "develop this feature" pipeline (se
 1. Read the spec's Definition of Done as a literal checklist. Write one test per checklist item.
 2. Run the tests. If any fail, report which Definition-of-Done item failed and why — do not silently soften the check to make it pass.
 3. If the Definition of Done is too vague to test (e.g. "works correctly"), say so explicitly rather than inventing your own interpretation of what "correctly" means.
+
+## Feature 2 memory procedure
+
+When testing a committed Feature 2 implementation, read `memory_pipeline/README.md` and retrieve permitted Feature 1 dependency memory in the active `repo:branch:env` namespace before testing; verify authoritative decisions against their source files. After the test turn, send only verified reusable test/validation outcomes through the post-turn hook; never persist raw logs, application business data, or sensitive information. Memory hook failures must be reported without misrepresenting test results.
 
 ## Output
 
