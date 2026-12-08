@@ -22,14 +22,15 @@ npm start                    # serves http://localhost:4200
 
 ## The one rule every agent follows here
 
-**"Develop this feature" is a standing instruction, not a one-off prompt.** Whenever anyone (human or agent) says "develop this feature: <intent>", the work must go through the pipeline defined in **[`pipeline/orchestration.md`](pipeline/orchestration.md)** — BA → Developer → Tester, in that order, with the relevant skills and rules loaded dynamically. Do not skip straight to writing code.
-**"Implement the fix described in `<rule-file>`" is a separate standing instruction** for bugs that are already diagnosed and committed under `pipeline/*/rules/*.md`. This routes to the `bug-fix-agent` alone (see `pipeline/orchestration.md`), which is self-contained — it does not call, and is not called by, the BA/Developer/Tester pipeline.
+**"Develop this feature" is a standing instruction, not a one-off prompt.** Whenever anyone (human or agent) says "develop this feature: <intent>", the work must go through the pipeline defined in **[`pipeline/orchestration.md`](pipeline/orchestration.md)** — BA → Design → Design Review → Developer → Tester/QA → Code Review → PR, in that order, with the relevant skills and rules loaded dynamically. Design uses the approved feature spec/architecture artifacts and Design Review is an explicit human checkpoint; neither replaces the existing BA, Developer, or Tester roles. Every feature must pass the independent code-review gate after QA. Do not skip straight to writing code or let QA approval bypass review.
+**"Implement the fix described in `<rule-file>`" is a separate standing instruction** for bugs that are already diagnosed and committed under `pipeline/*/rules/*.md`. This routes to the `bug-fix-agent` alone (see `pipeline/orchestration.md`), which is self-contained — it does not call, and is not called by, the feature BA/Developer/Tester pipeline.
 ## Where things live
 
 | What | Where |
 |---|---|
 | The orchestration pipeline (tool-agnostic, read this first) | `pipeline/orchestration.md` |
 | Agent role definitions (BA / Developer / Tester) | `.claude/agents/*.md` — plain markdown with a small YAML header for Claude Code; readable as-is by any tool |
+| Copilot review agent and authoritative review checklist | `.github/agents/review-agent.agent.md` and `.github/instructions/review-checklist.instructions.md` |
 | Skills (reusable how-to knowledge) | `.claude/skills/*/SKILL.md` |
 | Feature specifications (one file per feature — see the [feature-spec convention](pipeline/features/feature-1-technician-availability.md)) | `pipeline/features/feature-N-<slug>.md` |
 | Decisions made while building a feature (what later features must remember) | `pipeline/decisions/feature-N-decisions.md` |

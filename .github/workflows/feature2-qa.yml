@@ -10,6 +10,14 @@ on:
       - "pipeline/parts-reservation-planning/**"
       - ".claude/agents/qa-agent.md"
       - ".github/workflows/feature2-qa.yml"
+      - ".github/copilot-instructions.md"
+      - ".github/agents/**"
+      - ".github/instructions/**"
+      - ".github/hooks/**"
+      - "docs/reviews/**"
+      - "scripts/review-gate.cjs"
+      - "scripts/review-stage.test.cjs"
+      - "pipeline/orchestration.md"
   pull_request:
     paths:
       - "backend/**"
@@ -19,6 +27,14 @@ on:
       - "pipeline/parts-reservation-planning/**"
       - ".claude/agents/qa-agent.md"
       - ".github/workflows/feature2-qa.yml"
+      - ".github/copilot-instructions.md"
+      - ".github/agents/**"
+      - ".github/instructions/**"
+      - ".github/hooks/**"
+      - "docs/reviews/**"
+      - "scripts/review-gate.cjs"
+      - "scripts/review-stage.test.cjs"
+      - "pipeline/orchestration.md"
 
 permissions:
   contents: read
@@ -136,3 +152,45 @@ jobs:
             pipeline/feature2/test-run-output.txt
             pipeline/feature2/time-log.md
             pipeline/feature2/ai-use-log.md
+
+  code-review-gate:
+    name: Code Review Gate
+    if: github.event_name == 'pull_request'
+    needs: [unit-tests, validation-report]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out full history for diff verification
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Require completed QA
+        env:
+          UNIT_TEST_RESULT: ${{ needs.unit-tests.result }}
+          VALIDATION_RESULT: ${{ needs.validation-report.result }}
+        run: |
+          test "$UNIT_TEST_RESULT" = "success"
+          test "$VALIDATION_RESULT" = "success"
+
+      - name: Test review and security gate
+        run: node --test scripts/review-stage.test.cjs
+
+      - name: Require the matching Ship report before PR progression
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          STORY_ID="$(printf '%s\n%s\n' "$PR_TITLE" "$PR_BRANCH" | grep -Eo '[A-Z][A-Z0-9]+-[0-9]+' | head -n 1)"
+          test -n "$STORY_ID"
+          node scripts/review-gate.cjs \
+            --report "docs/reviews/${STORY_ID}-review.md" \
+            --story "$STORY_ID" \
+            --base "$BASE_SHA" \
+            --head "$HEAD_SHA"
