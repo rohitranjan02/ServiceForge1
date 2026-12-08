@@ -70,7 +70,7 @@ public class TechnicianAvailabilityService {
 
         if (hasConflict) {
             throw new IllegalStateException(
-                    "Technician " + technician.getName() + " already has a job at " + startTime);
+                    "Technician " + technician.getName() + " has a conflicting job at " + startTime);
         }
 
         Job job = new Job(dataStore.nextJobId(), technicianId, customerName, startTime, endTime, JobStatus.SCHEDULED);
