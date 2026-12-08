@@ -1,6 +1,9 @@
 # Backend
 backend/target/
 *.class
+backend/serviceforge.mv.db
+backend/serviceforge.trace.db
+backend/serviceforge.lock.db
 
 # Frontend
 frontend/node_modules/

@@ -39,7 +39,7 @@ npm start                    # serves http://localhost:4200
 
 - **Backend (Java/Spring Boot):** package-by-layer (`model`, `data`, `service`, `controller`, `dto`); constructor injection, no field injection; REST endpoints return `ResponseEntity<T>`; validation errors return `400` with an `ApiError` body; not-found returns `404` with an `ApiError` body.
 - **Frontend (Angular):** one component per screen area under `src/app/`; HTTP calls isolated in `services/`; no business logic in components — components render and delegate.
-- **Both:** no real database, no external services — mock/in-memory data only, seeded at startup. Do not introduce a database dependency without an explicit decision recorded in `pipeline/decisions/`.
+- **Both:** no real database by default and no external services — mock/in-memory data only, seeded at startup. Feature 3's embedded H2 persistence is an explicitly approved exception in `pipeline/decisions/feature-3-support-ticket-refunds.md`; do not introduce other database dependencies without an explicit decision recorded in `pipeline/decisions/`.
 
 ## Cross-tool notes
 

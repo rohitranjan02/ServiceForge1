@@ -16,6 +16,14 @@ Runs on `http://localhost:8080`. Key endpoints:
 - `GET /api/technicians/{id}/jobs` — a technician's scheduled jobs
 - `POST /api/jobs` — book a new job (`{ "technicianId": 1, "customerName": "...", "startTime": "2026-07-10T09:00:00", "endTime": "2026-07-10T11:00:00" }`)
 
+### Support-ticket refund API (Feature 3)
+
+The support API is tenant-scoped and requires `Authorization: Bearer <tenant-api-key>`. Configure `SERVICEFORGE_SUPPORT_TENANT_API_KEY` and `SERVICEFORGE_SUPPORT_SUPERVISOR_KEY` outside source control. The local tenant tier is configured with `SERVICEFORGE_SUPPORT_TENANT_TIER` (`FREE` or `ENTERPRISE`).
+
+Available routes under `/api/support` include ticket ingestion/read, entitled knowledge search and article management, customer draft sanitization, refund decision and supervisor review, execution attempt/usage recording, and tenant-scoped usage, cost, and budget reports. Customer validation and refund review require the supervisor key. See `pipeline/decisions/feature-3-support-ticket-refunds.md` for request contracts and guardrails.
+
+Support records use the approved embedded, file-backed H2 store. Refund decisions are local ledger records only; no payment is executed. The application does not call an LLM. Actual Copilot token and subscription telemetry remains unavailable unless reliably supplied by its host; estimates and actuals are kept distinct.
+
 ### Frontend (Angular)
 ```bash
 cd frontend
