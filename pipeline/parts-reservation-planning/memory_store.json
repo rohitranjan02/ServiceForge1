@@ -1,0 +1,26 @@
+[
+  {
+    "namespace": "repo:rohitranjan02/AI-Presentation|feature:technician-availability|branch:Kata1and2",
+    "content": "Overlap Booking validation rule: technician bookings must reject half-open interval overlap and enforce the existing 45-minute travel buffer on either side.",
+    "type": "episodic",
+    "timestamp": "2026-12-08T18:27:00+05:30",
+    "metadata": {
+      "sourceTask": "Feature 1 overlap booking fix; pipeline/feature2/rules/no-overlap-booking.md",
+      "timestamp": "2026-12-08T18:27:00+05:30",
+      "typeTag": "historical-fix",
+      "status": "validated"
+    }
+  },
+  {
+    "namespace": "repo:rohitranjan02/AI-Presentation|feature:parts-reservation|branch:Kata1and2",
+    "content": "Feature 2 dependency: preserve ServiceForge scheduling behavior; reservation changes must not weaken overlap rejection or the existing 45-minute travel buffer. Source: pipeline/parts-reservation-planning/architecture-adr.md and pipeline/feature2/rules/no-overlap-booking.md.",
+    "type": "semantic",
+    "timestamp": "2026-12-08T18:27:00+05:30",
+    "metadata": {
+      "sourceTask": "Feature 2 Parts Reservation memory context, verified against the reservation ADR and Feature 1 overlap rule",
+      "timestamp": "2026-12-08T18:27:00+05:30",
+      "typeTag": "feature-dependency",
+      "status": "validated"
+    }
+  }
+]

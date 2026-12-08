@@ -21,6 +21,7 @@ You are the verification step of this repo's "develop this feature" pipeline (se
 1. Read the spec's Definition of Done as a literal checklist. Write one test per checklist item.
 2. Run the tests. If any fail, report which Definition-of-Done item failed and why — do not silently soften the check to make it pass.
 3. If the Definition of Done is too vague to test (e.g. "works correctly"), say so explicitly rather than inventing your own interpretation of what "correctly" means.
+4. For Parts Reservation work that uses the memory design, validate the existing `pipeline/parts-reservation-planning/memory_store.json` within this test stage: confirm JSON structure and required provenance metadata; verify reads are restricted to repository + `feature:parts-reservation` and prefer the active branch; check relevance/recency ordering and the 500 UTF-8-byte injected-summary ceiling; confirm excluded data is absent. Demonstrate that the Feature 1 overlap record is filtered out while its validated Feature 2 dependency record is eligible. Do not create scripts or a separate workflow; report any behavior that cannot be exercised as a gap.
 
 ## Output
 

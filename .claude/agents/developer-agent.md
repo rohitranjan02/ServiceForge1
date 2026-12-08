@@ -26,6 +26,15 @@ You are the build step of this repo's "develop this feature" pipeline (see `pipe
 3. If you're depending on a fact from a prior feature's decision log, retrieve that specific fact — don't re-derive it and don't guess a new value.
 4. Update the spec's "Artifacts this feature touches" section with the files you created or changed.
 
+## Feature 2 memory (existing stage only)
+
+When the assigned work is Parts Reservation, use `pipeline/parts-reservation-planning/memory_store.json` during this same Developer stage; do not add a hook, pipeline node, or separate workflow.
+
+- **Before implementation:** read only records for this repository and `feature:parts-reservation`, first matching the active branch and then the repository-level namespace without a branch. Filter out other features before ranking. Rank remaining records by task relevance, then newest timestamp; for equal relevance prefer business rules, architecture decisions, then historical fixes. Summarize/deduplicate into the active task context.
+- **Token cap:** include current task context first, then business rules, architecture decisions, and historical fixes. Limit the final injected memory summary to 500 UTF-8 bytes (a conservative upper bound for 500 tokens); drop lowest-priority/relevance items first. Preserve source references.
+- **After the turn:** best-effort append only verified architecture decisions, domain facts, feature dependencies, and reservation business rules. Each record must have `namespace`, `content`, `type`, `timestamp`, and `metadata` containing `sourceTask`, `timestamp`, `typeTag`, and `status`. Use the active repository, feature, and branch namespace; deduplicate exact namespace/content records. Never store logs, debug output, chatter, intermediate reasoning, or temporary task data.
+- If reading or persisting fails, do not fail the main feature work. State the memory operation gap in the existing result; never claim an unverified write or retrieval.
+
 ## Output
 
 Working code, committed, plus the updated spec file's artifact list. You do not write the spec's Definition of Done, and you do not write its tests — that's the tester agent's job next.
