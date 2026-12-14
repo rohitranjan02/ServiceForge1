@@ -10,9 +10,8 @@
 
 ## C3 Summary
 
-- Draft PR: https://github.com/rohitranjan02/ServiceForge1/pull/2
-- Submitted review: https://github.com/rohitranjan02/ServiceForge1/pull/2#pullrequestreview-6333353315
-- Inline finding: https://github.com/rohitranjan02/ServiceForge1/pull/2#discussion_r4915192477
+- Target repository: https://git.epam.com/rohit_ranjan1/serviceforge
+- EPAM PR, submitted review, and inline-comment evidence remain pending because `git.epam.com` is unreachable from this environment.
 
 - Added a deliberate `create-pr` skill with explicit source, base, repository, draft, and side-effect confirmations.
 - Added a read-only PR reviewer that loads the C2 checklist, fetches remote PR metadata/diff, creates one pending review, adds line-anchored findings, and submits the review.
@@ -37,4 +36,4 @@
 
 ## Limitation
 
-The current checkout did not contain the C1 Feature-2 source diff or a working Jira MCP connection. The local C2 report remains `UNASSIGNED-parts-reservation-review.md` with `No-Ship`.
+The current checkout did not contain the C1 Feature-2 source diff or a working Jira MCP connection. The local C2 report remains `UNASSIGNED-parts-reservation-review.md` with `No-Ship`. The delivery target is the EPAM repository at `https://git.epam.com/rohit_ranjan1/serviceforge`; GitHub.com PR evidence is not the requested target.

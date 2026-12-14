@@ -23,11 +23,10 @@ The repository `.vscode/settings.json` contains the local plugin location. The p
 
 Bump `plugin.json` version, make a safe source change, then use Extensions: Check for Extension Updates. The initial version was `1.0.0`; the safe update is recorded as `1.0.1`.
 
-## Remote shipping evidence
+## EPAM shipping target
 
-- Draft PR: https://github.com/rohitranjan02/ServiceForge1/pull/2
-- Submitted review: https://github.com/rohitranjan02/ServiceForge1/pull/2#pullrequestreview-6333353315
-- Inline finding: https://github.com/rohitranjan02/ServiceForge1/pull/2#discussion_r4915192477
+- Target repository: https://git.epam.com/rohit_ranjan1/serviceforge
+- EPAM PR evidence is pending because `git.epam.com` is unreachable from this environment.
 
 ## Validation evidence
 
