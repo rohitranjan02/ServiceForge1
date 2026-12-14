@@ -11,6 +11,26 @@ Anyone — human or agent — can kick this off with a single instruction:
 That one line is the only input. Everything else below is how it gets turned into a shipped feature.
 
 ## The delivery pipeline
+## Memory Integration (ALWAYS FIRST)
+
+**Before any step begins, load memory:**
+
+1. Read `memory/MEMORY.md` (index of all memory files)
+2. Load `memory/project_overview.md` — tech stack, structure, running instructions
+3. Load `memory/architecture_decisions.md` — applicable patterns & constraints
+4. Load `memory/implementation_status.md` — what's done, what's planned, blockers
+5. Load `memory/feature_pipeline.md` — how this workflow operates
+6. Load `memory/user_preferences.md` — communication style, approval process
+7. Load relevant prior feature decisions (e.g., `memory/parts_feature_decisions.md`)
+
+**Why:** Each feature builds on past decisions. Memory prevents repeating mistakes, ensures consistency, documents constraints.
+
+**After each phase completes, write to memory:**
+- **After BA:** No memory write (spec goes to `pipeline/features/`, not memory)
+- **After Developer:** Write `pipeline/decisions/feature-N-decisions.md` with all choices made, why, and what future features must know
+- **After Tester:** Update `memory/implementation_status.md` to mark feature complete, update `memory/MEMORY.md` index
+
+## The feature steps
 
 ### 1 — BA (turns intent into a spec)
 
@@ -57,6 +77,17 @@ That one line is the only input. Everything else below is how it gets turned int
 - The Copilot pre-tool hook blocks supported PR-creation tool calls without an exact-story, current-diff Ship report. The CI gate also blocks merge when QA or review fails.
 - `No-Ship`, missing evidence, or `Needs Human Decision` is a hard stop; resolve it through the appropriate owner and repeat QA/review.
 
+### 4 — QA and independent review (prove and decide whether it should ship)
+
+- **QA role:** the C1 `qa-agent` generates and runs repository-native tests from the approved test plan. QA success is evidence only; it does not authorize shipping.
+- **Review role:** `.github/agents/review-agent.agent.md`
+- **Mandatory checklist:** `.github/instructions/review-checklist.instructions.md`
+- **Invocation:** after QA completes, the orchestrator explicitly invokes `review-agent`. Do not auto-delegate or skip this stage.
+- **Read-only contract:** the review agent may read/search and use the Jira read-only MCP tool. It may not edit, write, commit, push, create PRs, or modify Jira.
+- **Report:** `docs/reviews/[exact-Jira-story-id]-review.md`
+- **Ship gate:** only a structurally valid report with `Ship`, current Jira evidence, all checklist items `Pass`, and exact-diff secrets-hook evidence permits PR creation. `No-Ship`, missing evidence, or `Needs Human Decision` blocks the PR stage.
+- **Jira fail-close:** if Jira cannot be reached or the exact story ID cannot be retrieved, the reviewer returns `No-Ship`; it must not infer Jira requirements.
+
 ## A separate entry point — fixing an already-diagnosed bug
 
 Not every change starts from "develop this feature." When a bug has already been diagnosed and committed as a rule file under `pipeline/*/rules/*.md` (constraint, root cause, verification criteria — see `pipeline/feature2/rules/no-overlap-booking.md` for the shape), the trigger is instead:
@@ -79,7 +110,7 @@ A human should look at the output of step 1 (the spec) before step 2 starts — 
 
 ## Running this in each tool
 
-- **Claude Code:** the three role files under `.claude/agents/` are real Claude Code subagents (they have the frontmatter Claude Code expects). The C2 review agent is GitHub Copilot-specific; do not treat Copilot hook or agent frontmatter as Claude Code configuration. Use the documented review checkpoint and gate only where the Copilot environment is available.
-- **GitHub Copilot:** use the matching prompt files in `.github/prompts/` (`ba-agent.prompt.md`, `developer-agent.prompt.md`, `tester-agent.prompt.md`) as slash commands, then explicitly invoke `review-agent` before the PR stage. Do not let QA approval bypass review.
+- **Claude Code:** the three role files under `.claude/agents/` are real Claude Code subagents (they have the frontmatter Claude Code expects). Say "develop this feature: `<intent>`" and Claude Code should route through them in order, per this document.
+- **GitHub Copilot:** use the matching prompt files in `.github/prompts/` (`ba-agent.prompt.md`, `developer-agent.prompt.md`, `tester-agent.prompt.md`) as slash commands, then explicitly invoke `.github/agents/review-agent.agent.md` after QA and before PR.
 - **Codex / any `AGENTS.md`-reading CLI agent:** `AGENTS.md` already points here. Give the same "develop this feature" instruction; the agent should read the three role files under `.claude/agents/` as plain markdown (the YAML header is harmless to ignore) and follow the same three steps.
 - **Anyone without an agent tool:** the three role files are readable specs. Do the three steps yourself, in order.

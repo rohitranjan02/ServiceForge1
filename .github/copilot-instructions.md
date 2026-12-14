@@ -4,11 +4,11 @@ Read `AGENTS.md` at the repo root first — it is the tool-agnostic entry point 
 
 ## The pipeline
 
-Any "develop this feature: `<intent>`" request must go through `pipeline/orchestration.md`: BA → Design → Design Review → Developer → Tester/QA → independent Code Review → PR. Design and Design Review use the existing feature-spec/architecture-artifact path and human checkpoint; do not skip the BA/Developer/Tester stages or let QA success bypass review.
+Any "develop this feature: `<intent>`" request must go through the pipeline in `pipeline/orchestration.md` (BA → Developer → Tester/QA → independent Code Review → PR). Do not jump straight to writing code for a new feature.
 Any "implement the fix described in `<rule-file>`" request (a rule file under `pipeline/*/rules/*.md`) routes instead to the standalone `bug-fix-agent`, defined in `pipeline/orchestration.md`'s "separate entry point" section — it writes its own code fix and its own tests and does not call the Developer or Tester agents.
 ## Role definitions
 
-The BA, Developer, and Tester roles are defined in full under `.claude/agents/*.md`. They were written in Claude Code's subagent format (a small YAML header, then the role body) but the content is plain markdown — read and follow them the same way you'd follow any instruction file. Reusable slash-command versions of the same three roles are in `.github/prompts/`; invoke `.github/agents/review-agent.agent.md` explicitly after QA.
+The BA, Developer, and Tester roles are defined in full under `.claude/agents/*.md`. They were written in Claude Code's subagent format (a small YAML header, then the role body) but the content is plain markdown — read and follow them the same way you'd follow any instruction file. Reusable slash-command versions of the same three roles are in `.github/prompts/` if you'd rather invoke them that way. Invoke `.github/agents/review-agent.agent.md` explicitly after QA and before PR.
 
 ## Skills
 
@@ -41,3 +41,12 @@ Load `.claude/skills/build-code-skill/SKILL.md` before writing backend or fronte
 - The review agent is read-only. It must not edit files, commit, push, create or modify pull requests, or modify Jira.
 - Jira acceptance criteria must be retrieved independently by the review agent from the configured Jira read-only MCP integration. If Jira access is unavailable, the review is blocked; requirements must not be invented.
 - The authoritative checklist is scoped by `.github/instructions/review-checklist.instructions.md`.
+## Code Review Standard
+
+- `.github/instructions/review-checklist.instructions.md` is the authoritative code-review standard.
+- The review agent must read that file by its exact path before inspecting source code.
+- Every checklist item must resolve to exactly `Pass`, `Fail`, or `Needs Human Decision`.
+- A failed item or unresolved human decision means `No-Ship`.
+- QA success does not replace independent code review. The review stage must complete before PR creation.
+- The review agent is read-only. It must not edit files, commit, push, create PRs, or modify Jira.
+- Jira acceptance criteria must be retrieved independently through the Jira read-only MCP tool. If Jira is unavailable, the review is blocked and requirements must not be invented.

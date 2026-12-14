@@ -1,0 +1,12 @@
+{
+  "name": "review-tools-claude",
+  "description": "Claude Code plugin for deliberate draft PR creation and remote review",
+  "version": "1.0.1",
+  "license": "MIT",
+  "network": {
+    "hosts": ["api.githubcopilot.com"]
+  },
+  "author": {
+    "name": "Rohit Ranjan"
+  }
+}
