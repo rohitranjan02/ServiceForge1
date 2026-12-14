@@ -10,3 +10,6 @@ frontend/.angular/
 # OS/editor
 .DS_Store
 *.log
+
+# Local telemetry (user-specific, should not be committed)
+.github/outputs/reports/jira_agent_telemetry.json
