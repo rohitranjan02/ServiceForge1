@@ -16,3 +16,5 @@ frontend/.angular/
 
 # Local telemetry (user-specific, should not be committed)
 .github/outputs/reports/jira_agent_telemetry.json
+# Runtime pipeline usage reports and usage files
+output/

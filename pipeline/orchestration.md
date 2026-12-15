@@ -104,6 +104,17 @@ Not every change starts from "develop this feature." When a bug has already been
 
 If any step produces something that doesn't match its input (a spec with no Definition of Done, code that doesn't match the spec, tests that can't run), stop and surface that to a human rather than proceeding on a guess. This pipeline has no silent fallback.
 
+## Copilot actual usage reporting
+
+The host-side runner at `scripts/copilot-pipeline-runner.cjs` executes configured agent phases through Copilot CLI, supplies `--usage-output-file` to each phase, submits actual usage to the Java support API, and writes `output/copilot-agent-usage-report.md` after all phases complete.
+
+Run it with:
+
+```bash
+node scripts/copilot-pipeline-runner.cjs --config pipeline/copilot-agent-phases.json --output output/copilot-agent-usage-report.md
+```
+
+The runner requires `SERVICEFORGE_SUPPORT_TENANT_API_KEY` and uses `SERVICEFORGE_SUPPORT_API_BASE_URL` when set. It never commits credentials or generated usage/report files. A phase failure is recorded and the runner still creates the final report.
 ## Human checkpoints
 
 A human should look at the output of step 1 (the spec) before step 2 starts — specs are cheap to correct, code is not. Everything else can run unattended unless something trips the safe-recovery condition above.

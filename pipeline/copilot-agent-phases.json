@@ -1,0 +1,46 @@
+{
+  "featureId": "feature-4",
+  "phases": [
+    {
+      "phase": "BA",
+      "agentType": "ba",
+      "prompt": "Read AGENTS.md, pipeline/orchestration.md, and .claude/agents/ba-agent.md. Execute the BA role for the current feature request without changing application code.",
+      "allowAllTools": true,
+      "allowAllPaths": true,
+      "timeoutMs": 600000
+    },
+    {
+      "phase": "Solution Design",
+      "agentType": "solution-design",
+      "prompt": "Read the approved feature spec and existing architecture decisions. Produce the smallest necessary solution design and list unresolved decisions. Do not change application code.",
+      "allowAllTools": true,
+      "allowAllPaths": true,
+      "timeoutMs": 600000
+    },
+    {
+      "phase": "Developer",
+      "agentType": "developer",
+      "prompt": "Read the approved feature spec and .claude/agents/developer-agent.md. Implement exactly the approved scope, run focused tests, and do not expand scope.",
+      "allowAllTools": true,
+      "allowAllPaths": true,
+      "timeoutMs": 900000
+    },
+    {
+      "phase": "Tester",
+      "agentType": "tester",
+      "prompt": "Read the approved feature spec and .claude/agents/tester-agent.md. Write and run focused tests against the Definition of Done, and report failures without softening checks.",
+      "allowAllTools": true,
+      "allowAllPaths": true,
+      "timeoutMs": 900000
+    },
+    {
+      "phase": "Code Review",
+      "agentType": "code-review",
+      "copilotAgent": "review-agent",
+      "prompt": "Read .github/instructions/review-checklist.instructions.md and .github/agents/review-agent.agent.md. Perform a read-only independent review and return a fail-closed report.",
+      "allowAllTools": true,
+      "allowAllPaths": true,
+      "timeoutMs": 900000
+    }
+  ]
+}

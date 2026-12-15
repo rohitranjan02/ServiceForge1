@@ -356,25 +356,31 @@ public class SupportService {
         }
         SupportProperties.Allocation allocation =
                 properties.getBudget().getAgent().get(request.agentType());
-        if (allocation == null) {
+        if (allocation == null && !List.of("tester", "code-review")
+                .contains(request.agentType().toLowerCase(Locale.ROOT))) {
             throw new IllegalArgumentException("Unknown agent type.");
         }
         List<Attempt> agentAttempts = attemptsForFeatureAndAgent(principal,
                 execution.featureId(), request.agentType());
-        long agentInputUsed = agentAttempts.stream().mapToLong(Attempt::estimatedInputTokens).sum();
-        long agentOutputUsed = agentAttempts.stream().mapToLong(Attempt::estimatedOutputTokens).sum();
-        UsageSummary featureUsage = usageSummary(principal, execution.featureId());
-        long featureUsed = featureUsage.estimatedInputTokens() + featureUsage.estimatedOutputTokens();
-        long attemptTokens = request.estimatedInputTokens() + request.estimatedOutputTokens();
+        long agentInputUsed = agentAttempts.stream().mapToLong(this::effectiveInputTokens).sum();
+        long agentOutputUsed = agentAttempts.stream().mapToLong(this::effectiveOutputTokens).sum();
+        long featureUsed = effectiveFeatureTokens(principal, execution.featureId());
+        long requestInput = actualUsageReported(request)
+                ? request.actualInputTokens()
+                : request.estimatedInputTokens();
+        long requestOutput = actualUsageReported(request)
+                ? request.actualOutputTokens()
+                : request.estimatedOutputTokens();
+        long attemptTokens = requestInput + requestOutput;
         double featureBlockLimit = properties.getBudget().getFeatureTotal()
                 * properties.getBudget().getBlockRatio();
-        if (agentInputUsed + request.estimatedInputTokens() > allocation.getInput()
-                || agentOutputUsed + request.estimatedOutputTokens() > allocation.getOutput()
+        if (allocation != null && (agentInputUsed + requestInput > allocation.getInput()
+                || agentOutputUsed + requestOutput > allocation.getOutput())
                 || featureUsed + attemptTokens >= featureBlockLimit) {
             throw new SupportConflictException(
                     "Token budget exceeded; stop retries and route this execution for human review.");
         }
-        String actualStatus = "PROVIDER_REPORTED".equals(request.usageSource())
+        String actualStatus = actualUsageReported(request)
                 ? "AVAILABLE"
                 : "UNAVAILABLE";
         Attempt attempt = new Attempt(UUID.randomUUID().toString(), executionId,
@@ -426,7 +432,9 @@ public class SupportService {
         boolean allActual = !attempts.isEmpty()
                 && attempts.stream().allMatch(a -> "AVAILABLE".equals(a.actualUsageStatus()));
         long budget = properties.getBudget().getFeatureTotal();
-        double ratio = budget == 0 ? 1 : (double) (estimatedInput + estimatedOutput) / budget;
+        double ratio = budget == 0 ? 1 : (double) (
+                attempts.stream().mapToLong(this::effectiveInputTokens).sum()
+                        + attempts.stream().mapToLong(this::effectiveOutputTokens).sum()) / budget;
         return new ExecutionUsage(execution.id(), allActual ? "AVAILABLE" : "UNAVAILABLE",
                 allActual ? attempts.stream().mapToLong(Attempt::actualInputTokens).sum() : null,
                 allActual ? attempts.stream().mapToLong(Attempt::actualOutputTokens).sum() : null,
@@ -440,18 +448,16 @@ public class SupportService {
                         SupportRecordType.AGENT_EXECUTION, Execution.class).stream()
                 .filter(e -> e.featureId().equals(featureId))
                 .toList();
-        List<String> executionIds = executions.stream().map(Execution::id).toList();
-        List<Attempt> attempts = store.list(principal.tenantId(),
-                        SupportRecordType.AGENT_ATTEMPT, Attempt.class).stream()
-                .filter(a -> executionIds.contains(a.executionId()))
-                .toList();
+        List<Attempt> attempts = attemptsForFeature(principal, featureId);
         long estimatedInput = attempts.stream().mapToLong(Attempt::estimatedInputTokens).sum();
         long estimatedOutput = attempts.stream().mapToLong(Attempt::estimatedOutputTokens).sum();
         long estimatedCached = attempts.stream().mapToLong(Attempt::estimatedCachedInputTokens).sum();
         boolean allActual = !attempts.isEmpty()
                 && attempts.stream().allMatch(a -> "AVAILABLE".equals(a.actualUsageStatus()));
         long budget = properties.getBudget().getFeatureTotal();
-        double ratio = budget == 0 ? 1 : (double) (estimatedInput + estimatedOutput) / budget;
+        double ratio = budget == 0 ? 1 : (double) (
+                attempts.stream().mapToLong(this::effectiveInputTokens).sum()
+                        + attempts.stream().mapToLong(this::effectiveOutputTokens).sum()) / budget;
         CostEstimate estimatedCost = estimateCost(attempts, false);
         CostEstimate actualCost = allActual
                 ? estimateCost(attempts, true)
@@ -469,15 +475,22 @@ public class SupportService {
 
     public UsageSummary agentUsage(TenantPrincipal principal, String agentType) {
         SupportProperties.Allocation allocation = properties.getBudget().getAgent().get(agentType);
-        if (allocation == null) throw new IllegalArgumentException("Unknown agent type.");
+        if (allocation == null && !List.of("tester", "code-review")
+                .contains(agentType.toLowerCase(Locale.ROOT))) {
+            throw new IllegalArgumentException("Unknown agent type.");
+        }
         List<Attempt> attempts = store.list(principal.tenantId(),
                         SupportRecordType.AGENT_ATTEMPT, Attempt.class).stream()
                 .filter(attempt -> attempt.agentType().equals(agentType)).toList();
         long input = attempts.stream().mapToLong(Attempt::estimatedInputTokens).sum();
         long output = attempts.stream().mapToLong(Attempt::estimatedOutputTokens).sum();
         long cached = attempts.stream().mapToLong(Attempt::estimatedCachedInputTokens).sum();
-        long budget = allocation.getInput() + allocation.getOutput();
-        double ratio = budget == 0 ? 1 : (double) (input + output) / budget;
+        long budget = allocation == null
+                ? properties.getBudget().getFeatureTotal()
+                : allocation.getInput() + allocation.getOutput();
+        long effectiveInput = attempts.stream().mapToLong(this::effectiveInputTokens).sum();
+        long effectiveOutput = attempts.stream().mapToLong(this::effectiveOutputTokens).sum();
+        double ratio = budget == 0 ? 1 : (double) (effectiveInput + effectiveOutput) / budget;
         boolean allActual = !attempts.isEmpty()
                 && attempts.stream().allMatch(a -> "AVAILABLE".equals(a.actualUsageStatus()));
         CostEstimate estimatedCost = estimateCost(attempts, false);
@@ -505,7 +518,9 @@ public class SupportService {
         long output = attempts.stream().mapToLong(Attempt::estimatedOutputTokens).sum();
         long cached = attempts.stream().mapToLong(Attempt::estimatedCachedInputTokens).sum();
         long budget = properties.getBudget().getFeatureTotal();
-        double ratio = budget == 0 ? 1 : (double) (input + output) / budget;
+        long effectiveInput = attempts.stream().mapToLong(this::effectiveInputTokens).sum();
+        long effectiveOutput = attempts.stream().mapToLong(this::effectiveOutputTokens).sum();
+        double ratio = budget == 0 ? 1 : (double) (effectiveInput + effectiveOutput) / budget;
         boolean allActual = !attempts.isEmpty()
                 && attempts.stream().allMatch(a -> "AVAILABLE".equals(a.actualUsageStatus()));
         CostEstimate estimatedCost = estimateCost(attempts, false);
@@ -543,6 +558,39 @@ public class SupportService {
                         && a.agentType().equals(agentType)).toList();
     }
 
+    private List<Attempt> attemptsForFeature(TenantPrincipal principal, String featureId) {
+        List<String> ids = store.list(principal.tenantId(), SupportRecordType.AGENT_EXECUTION,
+                        Execution.class).stream().filter(e -> e.featureId().equals(featureId))
+                .map(Execution::id).toList();
+        return store.list(principal.tenantId(), SupportRecordType.AGENT_ATTEMPT, Attempt.class)
+                .stream().filter(a -> ids.contains(a.executionId())).toList();
+    }
+
+    private long effectiveFeatureTokens(TenantPrincipal principal, String featureId) {
+        return attemptsForFeature(principal, featureId).stream()
+                .mapToLong(a -> effectiveInputTokens(a) + effectiveOutputTokens(a)).sum();
+    }
+
+    private long effectiveInputTokens(Attempt attempt) {
+        if ("AVAILABLE".equals(attempt.actualUsageStatus())
+                && attempt.actualInputTokens() != null) {
+            return attempt.actualInputTokens();
+        }
+        return attempt.estimatedInputTokens();
+    }
+
+    private long effectiveOutputTokens(Attempt attempt) {
+        if ("AVAILABLE".equals(attempt.actualUsageStatus())
+                && attempt.actualOutputTokens() != null) {
+            return attempt.actualOutputTokens();
+        }
+        return attempt.estimatedOutputTokens();
+    }
+
+    private boolean actualUsageReported(AttemptRequest request) {
+        return List.of("PROVIDER_REPORTED", "COPILOT_REPORTED")
+                .contains(nullToEmpty(request.usageSource()));
+    }
     private void validateRetry(Execution execution, List<Attempt> previous, AttemptRequest request) {
         Attempt last = previous.get(previous.size() - 1);
         if (!"FAILED".equalsIgnoreCase(last.status())) {
@@ -570,10 +618,10 @@ public class SupportService {
 
     private void validateUsageSource(AttemptRequest request) {
         String source = nullToEmpty(request.usageSource());
-        if (!List.of("PROVIDER_REPORTED", "COPILOT_UNAVAILABLE", "ESTIMATED_ONLY").contains(source)) {
+        if (!List.of("PROVIDER_REPORTED", "COPILOT_REPORTED", "COPILOT_UNAVAILABLE", "ESTIMATED_ONLY").contains(source)) {
             throw new IllegalArgumentException("usageSource must identify reported or unavailable usage.");
         }
-        if ("PROVIDER_REPORTED".equals(source)
+        if (("PROVIDER_REPORTED".equals(source) || "COPILOT_REPORTED".equals(source))
                 && (request.actualInputTokens() == null || request.actualOutputTokens() == null
                 || request.actualCachedInputTokens() == null
                 || request.provider() == null || request.provider().isBlank()
