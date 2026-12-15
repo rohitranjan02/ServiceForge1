@@ -1,0 +1,300 @@
+Reverse Engineering Process
+Phase 1: Scan the Codebase (Establish Facts First)
+Before using AI or making assumptions, collect deterministic facts about the application.
+
+Step 1.1: Create Source Inventory
+Generate:
+
+source-inventory.md
+List every file
+Group by language and type
+Count LOC for each file/module
+Purpose: Provides the denominator for all future coverage calculations.
+
+Step 1.2: Detect Technology Stack
+Create:
+
+technology-context.md
+Identify:
+
+Programming languages
+Frameworks
+Repository structure
+Components
+Deployment model
+Mark each discovery as:
+
+Confirmed
+Partial
+Unknown
+
+
+Step 1.3: Build Dependency Map
+Create:
+
+dependency-map.md
+Parse manifests such as:
+
+npm (package.json)
+Maven (pom.xml)
+NuGet
+pip (requirements.txt)
+Go modules
+Cargo
+Gradle
+Capture:
+
+Package names
+Versions
+Relationships
+
+
+Step 1.4: Security and Compliance Scan
+Create:
+
+cve-sast-secrets-report.md
+Run:
+
+Vulnerability scanning (CVEs)
+SAST scanning
+Secrets detection
+PII discovery
+Identify:
+
+Email addresses
+Card numbers
+Sensitive identifiers
+Hardcoded secrets
+
+
+Step 1.5: Build Code Graph
+Create:
+
+code-graph.md
+Extract:
+
+Entry points
+Function calls
+Module dependencies
+API calls
+Event flows
+Label edges as:
+
+EXTRACTED
+INFERRED
+AMBIGUOUS
+The graph becomes the foundation for dead-code detection, test analysis, and architecture extraction.
+
+Phase 2: Analyse the Domain
+Now extract business knowledge from the codebase.
+
+Step 2.1: Extract Entities
+Identify:
+
+Database tables
+ORM entities
+Fields
+Constraints
+Nullable values
+Default values
+Create a domain model.
+
+Evidence must come from:
+
+DDL scripts
+ORM mappings
+
+
+Step 2.2: Identify Aggregate Boundaries
+Find:
+
+Transaction boundaries
+Commit points
+Consistency boundaries
+Do not infer aggregates from folder structure.
+
+Look for:
+
+Transaction start
+Commit
+Rollback logic
+
+
+Step 2.3: Define Bounded Contexts
+Group modules into business areas.
+
+Examples:
+
+Customer Management
+Billing
+Order Processing
+Inventory
+Create:
+
+One document per context
+Context map showing dependencies
+
+
+Step 2.4: Extract Business Rules
+Look for:
+
+Validation logic
+Conditional branches
+Business constraints
+Translate code into business language.
+
+Example:
+
+Instead of:
+
+
+
+if(orderAmount > approvedLimit)
+Document:
+
+Orders exceeding approved credit limit require approval.
+
+Rules must be supported by the exact branch that enforces them.
+
+Step 2.5: Build Domain Glossary
+Map:
+
+Code Term	Business Meaning
+Cust	Customer
+Inv	Invoice
+Ord	Order
+Create a trace between technical and business terminology.
+
+Phase 3: Identify Dead Code
+Dead code must be determined by reachability, not intuition.
+
+Step 3.1: Start from Entry Points
+Track execution from:
+
+UI
+Controllers
+APIs
+Message listeners
+Scheduled jobs
+Determine reachable paths.
+
+Step 3.2: Classify Candidates
+Mark as:
+
+Unreachable
+Deprecated
+Superseded
+
+
+Step 3.3: Validate False Positives
+Check for:
+
+Reflection
+Dependency Injection
+Factory patterns
+Config-driven invocation
+External callers
+Test-only execution
+
+
+Step 3.4: Publish Exclusion List
+Create:
+
+dead-code-exclusion-list.md
+Include:
+
+Reason for exclusion
+False positives found
+Evidence
+Never delete legacy code during reverse engineering.
+
+Phase 4: Specify the System
+Transform findings into requirements.
+
+Step 4.1: Decide Scope
+Determine whether modernization is:
+
+Full
+Partial
+Merge
+Decision must be based on evidence from previous phases.
+
+Step 4.2: Build Feature Catalog
+Create:
+
+functional-requirements.md
+For every feature document:
+
+Inputs
+Outputs
+Validations
+Errors
+Business rules
+Data impacts
+No invented functionality allowed.
+
+Step 4.3: Write Acceptance Criteria
+For each feature include:
+
+Fields
+Validations
+UI behavior
+Data behavior
+Error handling
+Business rules
+
+
+Phase 5: Document the As-Is System
+Produce architecture documentation.
+
+Create:
+Architecture Documents
+Business Architecture
+System Context
+Containers
+Components
+Technology Stack
+Security
+Data Architecture
+CI/CD
+Cross-Cutting Concerns
+Baselines
+nfr-baseline.md
+compliance-map.md
+regression-baseline.md
+These become immutable inputs for future modernization work.
+
+Final Deliverables
+At the end of reverse engineering you should have:
+
+source-inventory.md
+technology-context.md
+dependency-map.md
+cve-sast-secrets-report.md
+code-graph.md
+Domain Model
+Context Map
+Business Rules Catalog
+Domain Glossary
+Dead Code Exclusion List
+functional-requirements.md
+nfr-baseline.md
+compliance-map.md
+regression-baseline.md
+As-Is C4 Architecture Documentation
+
+
+Practical Workflow for Your Projects
+When you get a legacy application:
+
+Run inventory and dependency scan.
+Generate the code graph.
+Identify entry points and business flows.
+Extract entities and database schema.
+Build bounded contexts and domain model.
+Detect and validate dead code.
+Create feature catalog with acceptance criteria.
+Document current architecture.
+Freeze baselines (NFR, compliance, regression).
+Use these artifacts as input for modernization or migration projects.
+This is the exact flow the PPT recommends and is the safest approach for modernizing large legacy applications.

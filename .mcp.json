@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "jira": {
+      "type": "sse",
+      "url": "https://jiraeu.epam.com/mcp",
+      "headers": {
+        "Authorization": "Bearer RtIwUoJwilyreB1a8IWqVVqWxQ6R02f1CoHEAv"
+      }
+    },
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/"
+    },
+    "Atlassian-Rovo-MCP": {
+      "type": "http",
+      "url": "https://mcp.atlassian.com/v2/mcp"
+    }
+  }
+}

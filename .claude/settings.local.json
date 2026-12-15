@@ -1,0 +1,8 @@
+{
+  "enabledMcpjsonServers": ["jira"],
+  "env": {
+    "JIRA_API_TOKEN": "${JIRA_API_TOKEN}",
+    "JIRA_USERNAME": "${JIRA_USERNAME}",
+    "JIRA_HOST": "https://jiraeu.epam.com"
+  }
+}
