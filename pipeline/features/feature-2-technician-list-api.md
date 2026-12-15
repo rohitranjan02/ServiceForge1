@@ -10,4 +10,7 @@
 | **Definition of Done** | - A request to `GET /api/technicians` receives HTTP 200.<br>- The response body is a JSON array containing every technician currently seeded in the in-memory scheduling data.<br>- The response contains no technician that is not currently seeded in the in-memory scheduling data.<br>- The response is returned without requiring a request-body parameter or a technician ID |
 
 ## Artifacts this feature touches
-Filled in later by the developer and tester agents.
+- `backend/src/main/java/com/serviceforge/controller/TechnicianController.java` — exposes `GET /api/technicians` and returns the complete technician list.
+- `backend/src/main/java/com/serviceforge/service/TechnicianAvailabilityService.java` — delegates technician-list retrieval to the in-memory store.
+- `backend/src/main/java/com/serviceforge/data/MockDataStore.java` — provides the currently seeded technicians.
+- `pipeline/features/feature-2-technician-list-api.md` — records the feature artifacts.
