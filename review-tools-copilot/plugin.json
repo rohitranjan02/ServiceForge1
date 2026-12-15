@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "review-tools-copilot",
+  "description": "GitHub Copilot VS Code plugin for deliberate draft PR creation and remote review",
+  "version": "1.0.1"
+}

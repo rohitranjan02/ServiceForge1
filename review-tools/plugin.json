@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "review-tools",
+  "description": "Portable skills and MCP core for deliberate draft PR creation and remote PR review",
+  "version": "1.0.1"
+}
